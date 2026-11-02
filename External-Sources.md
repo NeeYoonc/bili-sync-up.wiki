@@ -74,9 +74,17 @@
 
 ### 依赖
 
-- `webmssdk` 签名器（`scripts/tiktok-signer.cjs`）+ Node 运行时
-- 需要浏览器会话模拟：本机 Chrome，或 Docker 里跑远程 Chromium
-- 远程 Chromium 的 CDP 只监听 `127.0.0.1`，容器里要用仓库提供的 `10-cdp-socat.sh` 转发到 `9223`
+- 服务端直连，**不使用浏览器会话模拟**：HTTP 走 curl-impersonate（Chrome TLS 指纹），签名走内置 X-Gnarly（Rust）与 Node 版 `webmssdk` 签名器
+- 「我的喜欢 / 关注列表」需要 Node.js 执行实时签名；Docker 镜像已自带，二进制部署需自行安装或用 `BILI_SYNC_TIKTOK_NODE` 指定
+- 登录只认 `cookies.txt`（电脑端登录助手或手动导入）
+
+### 失败排查
+
+- 列表返回空 / 403：多数是出口 IP 被风控，换干净 IP 或配置「网络代理」
+- 提示缺少 `multi_sids`：cookies 不完整，重新导入
+- 拿不到 secUid：在设置页手动填写
+
+> 仓库里 `docker/tiktok-chrome-init/` 与旧版 `docs/tiktok-login.md` 描述的是已废弃的 CDP 方案，不要照着配。
 
 配置步骤见 [[登录与凭证|Credentials]] 的 TikTok 小节。
 

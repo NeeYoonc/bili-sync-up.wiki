@@ -42,7 +42,7 @@
 
 ## YouTube / 抖音 / TikTok 登录状态
 
-各平台的 cookies 导入与状态查看。YouTube、抖音支持「电脑端登录助手」，TikTok 需要 `cookies.txt`。
+各平台的登录状态查看与 cookies 导入，三个平台都支持「电脑端登录助手」和手动导入 `cookies.txt`。TikTok 面板里还能手动填 secUid（服务端拿不到账号 ID 时兜底）。
 
 ## 网络代理
 

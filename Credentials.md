@@ -57,16 +57,25 @@
 
 ## TikTok
 
-设置 → TikTok 登录状态，导入 `cookies.txt`。
+设置 → TikTok 登录状态，两种方式：
 
-TikTok 的难点不在 Cookie，而在**签名**：扫描/取流需要 `webmssdk` 签名器（仓库 `scripts/tiktok-signer.cjs`），依赖 Node 运行时。
+1. **电脑端登录助手**：在本地浏览器登录 TikTok，一键把登录 Cookie（`cookies.txt`）传给服务端
+2. **手动导入 `cookies.txt`**
 
-- **本机 Chrome 方案**：Windows / macOS / 有桌面的 Linux，程序可调用本机 Chrome
-- **远程 Chromium 方案**（Docker / NAS 推荐）：起一个 `linuxserver/chromium` 容器，用 socat 把 CDP 的 `127.0.0.1:9222` 转发到 `0.0.0.0:9223`，再在设置页填地址
+**不需要本机 Chrome，也不需要另起 Chromium 容器。** 拉取全部在服务端完成：
 
-公开作者主页不登录也能同步；私密/受限内容才需要 cookies。
+- HTTP 请求走 **curl-impersonate**（Chrome TLS 指纹），不是真的开浏览器
+- 请求签名由内置 **X-Gnarly 生成器**完成（Rust 实现，`tiktok_sign.rs`）
+- 「我的喜欢 / 关注列表」这类需要实时签名的接口，走内置的 Node 版 `webmssdk` 签名器（`scripts/tiktok-signer.cjs`）
+- **Docker 镜像自带 Node.js**；二进制部署需要自己装 Node，或用 `BILI_SYNC_TIKTOK_NODE` 指定 node 路径
 
-详细步骤：<https://github.com/NeeYoonc/bili-sync-up/blob/main/docs/tiktok-login.md>
+所以 TikTok 的配置只有一件事：**把 cookies 导入进来**。
+
+常见情况：
+
+- 公开作者主页不登录也能同步
+- 我的喜欢 / 关注列表需要登录 Cookie；返回空多半是出口 IP 被风控，不是缺浏览器
+- 导入时提示无法获取 secUid：设置页有现成命令，在已登录 TikTok 的浏览器 Console 里取 `secUid` 手动保存，之后会自动回退使用
 
 ## 凭证失效怎么判断
 

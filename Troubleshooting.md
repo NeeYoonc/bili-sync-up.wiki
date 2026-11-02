@@ -34,9 +34,12 @@
 - 付费课确实没买 → 报「访问权限不足」是正常行为
 - 已购买但仍报错 → 确认用于扫码的账号就是购买账号
 
-## 6. 抖音 / TikTok 403、签名失败
+## 6. 抖音 / TikTok 403、返回空、签名失败
 
-- TikTok：签名器需要 Node 运行时；Docker 里需要远程 Chromium + socat 转发（见 [[登录与凭证|Credentials]]）
+- **不需要本机 Chrome / 远程 Chromium**，TikTok 是服务端直连（curl-impersonate + 内置签名器）
+- TikTok 提示找不到 Node：Docker 镜像自带 Node；二进制部署装 Node，或用 `BILI_SYNC_TIKTOK_NODE` 指定
+- TikTok 列表返回空：多半是出口 IP 被风控，换干净 IP 或配置「网络代理」
+- TikTok 提示缺少 `multi_sids` / 无 secUid：重新导入完整 cookies，或在设置页手动填 secUid
 - 抖音：登录态缺失或过期，重新导入 cookies
 - 两个平台都可能因为风控临时失败，等一段时间重试
 
